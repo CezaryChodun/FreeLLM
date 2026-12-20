@@ -42,12 +42,12 @@ func openPostgres(dbConfig *config.DBConfig) (*sqlx.DB, error) {
 	}
 
 	if err := db.Ping(); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, err
 	}
 
 	if err := migrate(db); err != nil {
-		db.Close()
+		_ = db.Close()
 		return nil, err
 	}
 
@@ -164,7 +164,7 @@ func applyMigration(db *sqlx.DB, migration migration) error {
 	}
 
 	if _, err := tx.Exec(migration.SQL); err != nil {
-		tx.Rollback()
+		_ = tx.Rollback()
 		return fmt.Errorf("failed to apply migration %s: %w", migration.Name, err)
 	}
 
@@ -172,7 +172,7 @@ func applyMigration(db *sqlx.DB, migration migration) error {
 		INSERT INTO schema_migrations (version)
 		VALUES ($1)
 	`, migration.Name); err != nil {
-		tx.Rollback()
+		_ = tx.Rollback()
 		return fmt.Errorf("failed to record migration %s: %w", migration.Name, err)
 	}
 

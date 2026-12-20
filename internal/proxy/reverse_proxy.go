@@ -55,7 +55,7 @@ func NewReverseProxy(targetURL *url.URL, usageRepo *usage.ModelResourcesReposito
 			}
 
 			respBytes, err := io.ReadAll(resp.Body)
-			resp.Body.Close()
+			_ = resp.Body.Close()
 			if err != nil {
 				blacklist = append(blacklist, model.ID)
 				continue
@@ -79,7 +79,7 @@ func NewReverseProxy(targetURL *url.URL, usageRepo *usage.ModelResourcesReposito
 			}
 			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(respBytes)))
 			w.WriteHeader(resp.StatusCode)
-			w.Write(respBytes)
+			_, _ = w.Write(respBytes)
 			return
 		}
 	})
