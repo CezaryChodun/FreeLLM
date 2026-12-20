@@ -6,6 +6,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
+[![Build](https://github.com/CezaryChodun/FreeLLM/actions/workflows/build.yml/badge.svg)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/build.yml)
 
 ---
 
@@ -19,10 +20,10 @@ FreeLLM is an open-source proxy that lets you use large language models **comple
 
 ## 🔑 Key Features
 
-- **Automatic model rotation** — Tracks token usage, requests per minute, and daily quotas. When one model's limits are reached, requests are seamlessly routed to the next available model.
-- **OpenAI-compatible API** — FreeLLM exposes standard OpenAI-compatible endpoints. Any tool, library, or agent that speaks the OpenAI API can connect directly.
-- **Coding agent ready** — Works out of the box with coding agents like [PI](https://github.com/pi). PI is the recommended agent, but any OpenAI-compatible client will work.
-- **Multi-provider support** — Configure multiple LLM providers and models. FreeLLM maximizes your combined free-tier capacity.
+- **Automatic model rotation** – Tracks token usage, requests per minute, and daily quotas. When one model's limits are reached, requests are seamlessly routed to the next available model.
+- **OpenAI-compatible API** – FreeLLM exposes standard OpenAI-compatible endpoints. Any tool, library, or agent that speaks the OpenAI API can connect directly.
+- **Coding agent ready** – Works out of the box with coding agents like [PI](https://github.com/pi). PI is the recommended agent, but any OpenAI-compatible client will work.
+- **Multi-provider support** – Configure multiple LLM providers and models. FreeLLM maximizes your combined free-tier capacity.
 
 ## 📋 Available Models
 
@@ -84,16 +85,16 @@ FreeLLM will be available at `http://localhost:3000`. Point any OpenAI-compatibl
 ### What's included
 
 The example spins up four containers:
-- **freellm** — the proxy (port 3000)
-- **litellm** — LLM gateway (port 4000)
-- **postgres** — usage tracking database
-- **prometheus** — metrics collection (port 9090)
+- **freellm** – the proxy (port 3000)
+- **litellm** – LLM gateway (port 4000)
+- **postgres** – usage tracking database
+- **prometheus** – metrics collection (port 9090)
 
 ### Customization
 
-- **Choose models** — edit `config.yml`
-- **Adjust rate limits** — edit `defaults/gemini.yml`
-- **Add providers** — add new entries to `litellm-config.yaml`, `config.yml`, and corresponding defaults
+- **Choose models** – edit `config.yml`
+- **Adjust rate limits** – edit `defaults/gemini.yml`
+- **Add providers** – add new entries to `litellm-config.yaml`, `config.yml`, and corresponding defaults
 
 ### Environment Variables
 
@@ -188,10 +189,10 @@ Within a group (or across all models when no group is specified), FreeLLM routes
 
 ### How it works
 
-1. **Compute utilization per metric** — For each candidate model, FreeLLM calculates the current usage as a percentage of the configured limit for each metric (tokens/min, requests/min, requests/day).
-2. **Most constrained metric wins** — The highest utilization percentage across all metrics becomes the model's overall utilization score. This means a model that is close to exhausting *any single* limit is considered highly utilized, even if other metrics have plenty of headroom.
-3. **Pick the least utilized model** — The model with the lowest utilization score is selected, spreading load evenly across available capacity.
-4. **Exhausted models are excluded** — Any model that has fully reached its limit on any metric is removed from consideration entirely.
+1. **Compute utilization per metric** – For each candidate model, FreeLLM calculates the current usage as a percentage of the configured limit for each metric (tokens/min, requests/min, requests/day).
+2. **Most constrained metric wins** – The highest utilization percentage across all metrics becomes the model's overall utilization score. This means a model that is close to exhausting *any single* limit is considered highly utilized, even if other metrics have plenty of headroom.
+3. **Pick the least utilized model** – The model with the lowest utilization score is selected, spreading load evenly across available capacity.
+4. **Exhausted models are excluded** – Any model that has fully reached its limit on any metric is removed from consideration entirely.
 
 ### Example
 
@@ -211,17 +212,17 @@ FreeLLM routes the request to **gemini-3-flash** because it has the lower utiliz
 ## 🏗️ Architecture
 
 ```
-┌─────────────┐     ┌──────────┐     ┌──────────┐     ┌──────────────┐
+┌─────────────┐      ┌──────────┐      ┌──────────┐      ┌──────────────┐
 │  Your App   │────▶│ FreeLLM  │────▶│ LiteLLM  │────▶│ LLM Provider │
-│  (PI, etc.) │     │  (proxy) │     │          │     │  (Gemini...) │
-└─────────────┘     └──────────┘     └──────────┘     └──────────────┘
+│  (PI, etc.) │      │ (proxy)  │      │          │      │ (Gemini...)  │
+└─────────────┘      └──────────┘      └──────────┘      └──────────────┘
 ```
 
 FreeLLM sits as a proxy layer on top of [LiteLLM](https://github.com/BerriAI/litellm). LiteLLM handles the connection management and provider-specific API translations. FreeLLM adds:
 
-- **Usage tracking** — Persists per-model token and request counters in PostgreSQL
-- **Rate limit awareness** — Compares real-time usage against configured quotas
-- **Intelligent routing** — Model selection filtered to only models with remaining capacity
+- **Usage tracking** – Persists per-model token and request counters in PostgreSQL
+- **Rate limit awareness** – Compares real-time usage against configured quotas
+- **Intelligent routing** – Model selection filtered to only models with remaining capacity
 
 
 ## 📄 License
