@@ -2,7 +2,7 @@
 
 #  FreeLLM
 
-**Free and easy access to large language models — for everyone.**
+**Free and easy access to large language models for everyone.**
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
