@@ -45,6 +45,6 @@ func (a *App) Initialize(config *config.Config) {
 }
 
 func (a *App) Run(host string) {
-	defer a.DB.Close()
+	defer func() { _ = a.DB.Close() }()
 	log.Fatal(nethttp.ListenAndServe(host, a.Router))
 }
