@@ -27,19 +27,23 @@ FreeLLM is an open-source proxy that lets you use large language models **comple
 
 ## 📋 Available Models
 
-| Provider | Model | Tokens/min | Requests/min | Requests/day |
-|----------|-------|-----------|--------------|--------------|
-| Gemini | gemini-2.5-flash | 250,000 | 5 | 20 |
-| Gemini | gemini-3-flash | 250,000 | 5 | 20 |
-| Gemini | gemini-3.5-flash | 250,000 | 5 | 20 |
-| Gemini | gemini-3.1-flash-lite | 250,000 | 15 | 500 |
-| Gemini | gemini-2.5-flash-lite | 250,000 | 10 | 20 |
-| Gemini | gemma-4-26b | unlimited | 15 | 1,500 |
-| Gemini | gemma-4-31b | unlimited | 15 | 1,500 |
-| Groq | llama-3.1-8b-instant | 6,000 | 30 | 14,400 |
-| Groq | llama-3.3-70b-versatile | 12,000 | 30 | 1,000 |
+> **Warning:** The Groq models have been removed from free access. An updated list of available models will be added shortly.
+
+| Provider | Model | Tokens/min | Requests/min | Requests/day | Status |
+|----------|-------|-----------|--------------|--------------|--------|
+| Gemini | gemini-2.5-flash | 250,000 | 5 | 20 | [![gemini-2.5-flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-2.5-flash.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemini-3-flash | 250,000 | 5 | 20 | [![gemini-3-flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-3-flash.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemini-3.5-flash | 250,000 | 5 | 20 | [![gemini-3.5-flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-3.5-flash.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemini-3.1-flash-lite | 250,000 | 15 | 500 | [![gemini-3.1-flash-lite](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-3.1-flash-lite.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemini-2.5-flash-lite | 250,000 | 10 | 20 | [![gemini-2.5-flash-lite](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-2.5-flash-lite.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemma-4-26b | unlimited | 15 | 1,500 | [![gemma-4-26b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemma-4-26b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Gemini | gemma-4-31b | unlimited | 15 | 1,500 | [![gemma-4-31b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemma-4-31b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | llama-3.1-8b-instant | 6,000 | 30 | 14,400 | [![llama-3.1-8b-instant](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/llama-3.1-8b-instant.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | llama-3.3-70b-versatile | 12,000 | 30 | 1,000 | [![llama-3.3-70b-versatile](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/llama-3.3-70b-versatile.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
 
 **Combined capacity:** 1,268,000 tokens/min • 130 requests/min • 18,980 requests/day
+
+> Model availability badges are updated daily by the [Model Integration](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) workflow.
 
 
 ## 🐳 Quick Start with Docker

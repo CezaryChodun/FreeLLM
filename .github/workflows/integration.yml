@@ -1,0 +1,132 @@
+name: Model Integration
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: model-integration
+  cancel-in-progress: false
+
+jobs:
+  integration:
+    name: Test models
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      LITELLM_MASTER_KEY: sk-freellm-ci-master
+      LITELLM_SALT_KEY: sk-freellm-ci-salt-key
+      LITELLM_DB_PASSWORD: freellmcipassword
+      GEMINI_API_BASE: https://generativelanguage.googleapis.com/v1beta
+      GROQ_API_BASE: https://api.groq.com/openai/v1
+      INTEGRATION_RESULTS_DIR: ${{ github.workspace }}/integration-results
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Validate required secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::GEMINI_API_KEY secret is not set"; exit 1; }
+          test -n "$GROQ_API_KEY" || { echo "::error::GROQ_API_KEY secret is not set"; exit 1; }
+
+      - name: Write deploy/.env for Docker Compose
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          umask 077
+          {
+            printf 'LITELLM_SALT_KEY=%s\n' "$LITELLM_SALT_KEY"
+            printf 'LITELLM_MASTER_KEY=%s\n' "$LITELLM_MASTER_KEY"
+            printf 'LITELLM_DB_PASSWORD=%s\n' "$LITELLM_DB_PASSWORD"
+            printf 'GEMINI_API_BASE=%s\n' "$GEMINI_API_BASE"
+            printf 'GEMINI_API_KEY=%s\n' "$GEMINI_API_KEY"
+            printf 'GROQ_API_BASE=%s\n' "$GROQ_API_BASE"
+            printf 'GROQ_API_KEY=%s\n' "$GROQ_API_KEY"
+          } > deploy/.env
+
+      - name: Run model integration tests
+        run: go test -tags=integration -v -count=1 ./integration/...
+
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f integration-results/summary.md ]; then
+            cat integration-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-results
+          path: integration-results
+          if-no-files-found: ignore
+
+      - name: Clean up Docker Compose stack
+        if: always()
+        run: |
+          if [ -f deploy/.env ]; then
+            (cd deploy && docker compose -f docker-compose.yml down -v --remove-orphans) || true
+          fi
+
+  badges:
+    name: Publish status badges
+    needs: integration
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download integration results
+        uses: actions/download-artifact@v7
+        with:
+          name: integration-results
+          path: results
+
+      - name: Publish badges branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          badges_dir="$GITHUB_WORKSPACE/results/badges"
+          if [ ! -d "$badges_dir" ] || [ -z "$(ls -A "$badges_dir")" ]; then
+            echo "No badge files found; skipping publish."
+            exit 0
+          fi
+
+          remote_url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          workdir="$(mktemp -d)"
+          trap 'rm -rf "$workdir"' EXIT
+
+          cd "$workdir"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git ls-remote --exit-code --heads "$remote_url" refs/heads/badges >/dev/null 2>&1; then
+            git fetch -q --depth=1 "$remote_url" refs/heads/badges
+            git checkout -q -B badges FETCH_HEAD
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+
+          cp -R "$badges_dir/." .
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Badge files are unchanged."
+            exit 0
+          fi
+
+          git commit -q -m "chore: update model status badges"
+          git push -q "$remote_url" HEAD:refs/heads/badges
