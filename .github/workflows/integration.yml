@@ -1,9 +1,6 @@
 name: Model Integration
 
 on:
-  push:
-    branches:
-      - feature/add-model-integration-tests
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:

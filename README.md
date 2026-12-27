@@ -27,6 +27,8 @@ FreeLLM is an open-source proxy that lets you use large language models **comple
 
 ## 📋 Available Models
 
+> **Warning:** The Groq models have been removed from free access. An updated list of available models will be added shortly.
+
 | Provider | Model | Tokens/min | Requests/min | Requests/day | Status |
 |----------|-------|-----------|--------------|--------------|--------|
 | Gemini | gemini-2.5-flash | 250,000 | 5 | 20 | [![gemini-2.5-flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-2.5-flash.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
