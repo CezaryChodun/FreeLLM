@@ -27,8 +27,6 @@ FreeLLM is an open-source proxy that lets you use large language models **comple
 
 ## 📋 Available Models
 
-> **Warning:** The Groq models have been removed from free access. An updated list of available models will be added shortly.
-
 | Provider | Model | Tokens/min | Requests/min | Requests/day | Status |
 |----------|-------|-----------|--------------|--------------|--------|
 | Gemini | gemini-2.5-flash | 250,000 | 5 | 20 | [![gemini-2.5-flash](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-2.5-flash.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
@@ -38,10 +36,15 @@ FreeLLM is an open-source proxy that lets you use large language models **comple
 | Gemini | gemini-2.5-flash-lite | 250,000 | 10 | 20 | [![gemini-2.5-flash-lite](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemini-2.5-flash-lite.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
 | Gemini | gemma-4-26b | unlimited | 15 | 1,500 | [![gemma-4-26b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemma-4-26b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
 | Gemini | gemma-4-31b | unlimited | 15 | 1,500 | [![gemma-4-31b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/gemini/gemma-4-31b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
-| Groq | llama-3.1-8b-instant | 6,000 | 30 | 14,400 | [![llama-3.1-8b-instant](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/llama-3.1-8b-instant.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
-| Groq | llama-3.3-70b-versatile | 12,000 | 30 | 1,000 | [![llama-3.3-70b-versatile](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/llama-3.3-70b-versatile.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | allam-2-7b | 6,000 | 10 | 100 | [![allam-2-7b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/allam-2-7b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | meta-llama/llama-prompt-guard-2-22m | 15,000 | 10 | 100 | [![meta-llama/llama-prompt-guard-2-22m](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/meta-llama_llama-prompt-guard-2-22m.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | meta-llama/llama-prompt-guard-2-86m | 15,000 | 10 | 100 | [![meta-llama/llama-prompt-guard-2-86m](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/meta-llama_llama-prompt-guard-2-86m.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | openai/gpt-oss-120b | 8,000 | 10 | 100 | [![openai/gpt-oss-120b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/openai_gpt-oss-120b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | openai/gpt-oss-20b | 8,000 | 10 | 100 | [![openai/gpt-oss-20b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/openai_gpt-oss-20b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | openai/gpt-oss-safeguard-20b | 2,000 | 3 | 100 | [![openai/gpt-oss-safeguard-20b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/openai_gpt-oss-safeguard-20b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
+| Groq | qwen/qwen3.8-27b | 8,000 | 10 | 100 | [![qwen/qwen3.8-27b](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/models/groq/qwen_qwen3.8-27b.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) |
 
-**Combined capacity:** 1,268,000 tokens/min • 130 requests/min • 18,980 requests/day
+**Combined capacity:** 1,312,000 tokens/min • 133 requests/min • 4,280 requests/day
 
 > Model availability badges are updated daily by the [Model Integration](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml) workflow.
 
@@ -111,7 +114,7 @@ All sensitive configuration is provided via `.env`. Copy `.env.example` and fill
 | `LITELLM_DB_PASSWORD` | Password for the LiteLLM PostgreSQL user |
 | `GEMINI_API_KEY` | Your Google AI API key for Gemini/Gemma models |
 | `GEMINI_API_BASE` | Google AI API base URL |
-| `GROQ_API_KEY` | Your Groq API key for Llama/other Groq models |
+| `GROQ_API_KEY` | Your Groq API key for Groq models |
 
 
 ## ⚙️ Configuration
@@ -151,7 +154,7 @@ models:
   - model: gemini/gemini-3-flash
   - model: gemini/gemini-3.1-flash-lite
   - model: gemini/gemma-4-26b
-  - model: groq/llama-3.3-70b-versatile
+  - model: groq/openai/gpt-oss-120b
 
 model_groups:
   - name: flash
@@ -162,7 +165,7 @@ model_groups:
   - name: large
     models:
       - gemini/gemma-4-26b
-      - groq/llama-3.3-70b-versatile
+      - groq/openai/gpt-oss-120b
 ```
 
 Models referenced in a group must also be listed in the top-level `models` section.
