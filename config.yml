@@ -6,8 +6,13 @@ models:
   - model: gemini/gemini-2.5-flash-lite
   - model: gemini/gemma-4-26b
   - model: gemini/gemma-4-31b
-  - model: groq/llama-3.1-8b-instant
-  - model: groq/llama-3.3-70b-versatile
+  - model: groq/allam-2-7b
+  - model: groq/meta-llama/llama-prompt-guard-2-22m
+  - model: groq/meta-llama/llama-prompt-guard-2-86m
+  - model: groq/openai/gpt-oss-120b
+  - model: groq/openai/gpt-oss-20b
+  - model: groq/openai/gpt-oss-safeguard-20b
+  - model: groq/qwen/qwen3.8-27b
 
 model_groups:
   - name: flash
@@ -21,4 +26,4 @@ model_groups:
     models:
       - gemini/gemma-4-26b
       - gemini/gemma-4-31b
-      - groq/llama-3.3-70b-versatile
+      - groq/openai/gpt-oss-120b

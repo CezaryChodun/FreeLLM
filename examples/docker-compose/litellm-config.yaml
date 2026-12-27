@@ -34,13 +34,33 @@ model_list:
       model: gemini/gemma-4-31b-it
       api_base: os.environ/GEMINI_API_BASE
       api_key: os.environ/GEMINI_API_KEY
-  - model_name: llama-3.1-8b-instant
+  - model_name: allam-2-7b
     litellm_params:
-      model: groq/llama-3.1-8b-instant
+      model: groq/allam-2-7b
       api_key: os.environ/GROQ_API_KEY
-  - model_name: llama-3.3-70b-versatile
+  - model_name: meta-llama/llama-prompt-guard-2-22m
     litellm_params:
-      model: groq/llama-3.3-70b-versatile
+      model: groq/meta-llama/llama-prompt-guard-2-22m
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: meta-llama/llama-prompt-guard-2-86m
+    litellm_params:
+      model: groq/meta-llama/llama-prompt-guard-2-86m
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: openai/gpt-oss-120b
+    litellm_params:
+      model: groq/openai/gpt-oss-120b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: openai/gpt-oss-20b
+    litellm_params:
+      model: groq/openai/gpt-oss-20b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: openai/gpt-oss-safeguard-20b
+    litellm_params:
+      model: groq/openai/gpt-oss-safeguard-20b
+      api_key: os.environ/GROQ_API_KEY
+  - model_name: qwen/qwen3.8-27b
+    litellm_params:
+      model: groq/qwen/qwen3.8-27b
       api_key: os.environ/GROQ_API_KEY
 
 general_settings:
