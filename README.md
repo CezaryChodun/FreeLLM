@@ -7,8 +7,6 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.26+-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![Build](https://github.com/CezaryChodun/FreeLLM/actions/workflows/build.yml/badge.svg)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/build.yml)
-[![Gemini models](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/providers/gemini.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml)
-[![Groq models](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/CezaryChodun/FreeLLM/badges/providers/groq.json)](https://github.com/CezaryChodun/FreeLLM/actions/workflows/integration.yml)
 
 ---
 
