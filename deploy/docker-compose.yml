@@ -16,7 +16,7 @@ services:
       DB_PASSWORD: "Guest0000!"
       DB_NAME: freellm
     volumes:
-      - ../config.yml:/app/config.yml:ro
+      - ${FREELLM_CONFIG_PATH:-../config.yml}:/app/config.yml:ro
       - ../defaults:/app/defaults:ro
     depends_on:
       db:
