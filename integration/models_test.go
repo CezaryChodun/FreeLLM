@@ -140,7 +140,10 @@ func TestModels(t *testing.T) {
 		outputDir:  outputDir,
 	}
 	defer func() {
-		stack.captureLogs()
+		logs := stack.captureLogs()
+		if t.Failed() && len(logs) > 0 {
+			t.Logf("Docker Compose logs (tail):\n%s", truncateTail(string(logs), 4000))
+		}
 		if err := stack.down(); err != nil {
 			t.Logf("docker compose down failed: %v", err)
 		}
@@ -151,7 +154,7 @@ func TestModels(t *testing.T) {
 	err = stack.up(upCtx)
 	cancelUp()
 	if err != nil {
-		results.failAll(truncate(err.Error(), 500))
+		results.failAll(truncateTail(err.Error(), 1000))
 		persist()
 		t.Fatalf("starting FreeLLM stack: %v", err)
 	}
@@ -349,12 +352,12 @@ func (c *composeStack) run(ctx context.Context, args ...string) ([]byte, error) 
 func (c *composeStack) up(ctx context.Context) error {
 	out, err := c.run(ctx, "up", "-d", "--build", "app")
 	if err != nil {
-		return fmt.Errorf("docker compose up failed: %w\n%s", err, truncate(string(out), 4000))
+		return fmt.Errorf("docker compose up failed: %w\n%s", err, truncateTail(string(out), 4000))
 	}
 	return nil
 }
 
-func (c *composeStack) captureLogs() {
+func (c *composeStack) captureLogs() []byte {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
@@ -363,6 +366,7 @@ func (c *composeStack) captureLogs() {
 		out = []byte(err.Error())
 	}
 	_ = os.WriteFile(filepath.Join(c.outputDir, "docker-compose.log"), out, 0o644)
+	return out
 }
 
 func (c *composeStack) down() error {
@@ -684,4 +688,12 @@ func truncate(value string, maxRunes int) string {
 		return value
 	}
 	return string(runes[:maxRunes]) + "... (truncated)"
+}
+
+func truncateTail(value string, maxRunes int) string {
+	runes := []rune(value)
+	if len(runes) <= maxRunes {
+		return value
+	}
+	return "... (truncated)\n" + string(runes[len(runes)-maxRunes:])
 }
