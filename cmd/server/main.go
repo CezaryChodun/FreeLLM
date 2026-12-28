@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"log"
 
 	"github.com/cezarychodun/freellms/internal/app"
 	"github.com/cezarychodun/freellms/internal/config"
@@ -12,5 +13,7 @@ func main() {
 
 	a := &app.App{}
 	a.Initialize(cfg)
-	a.Run(fmt.Sprintf(":%d", cfg.Port))
+	if err := a.Run(fmt.Sprintf(":%d", cfg.Port)); err != nil {
+		log.Fatalf("server exited with error: %v", err)
+	}
 }

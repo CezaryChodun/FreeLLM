@@ -20,11 +20,12 @@ type ModelResources struct {
 }
 
 type ModelResourcesRepository struct {
-	db *sqlx.DB
+	db  *sqlx.DB
+	now func() time.Time
 }
 
 func NewModelResourcesRepository(db *sqlx.DB) *ModelResourcesRepository {
-	return &ModelResourcesRepository{db: db}
+	return &ModelResourcesRepository{db: db, now: time.Now}
 }
 
 func (r *ModelResourcesRepository) Create(resources *ModelResources) error {

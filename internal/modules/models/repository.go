@@ -3,6 +3,8 @@ package models
 import (
 	"database/sql"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/jmoiron/sqlx"
 )
@@ -25,6 +27,39 @@ func (r *ModelRepository) Create(m *Model) (int, error) {
 		RETURNING id
 	`, m.Name, m.Provider, m.Instance).Scan(&id)
 	return id, err
+}
+
+func (r *ModelRepository) Upsert(m *Model) (int, error) {
+	var id int
+	err := r.db.QueryRow(`
+		INSERT INTO models (name, provider, instance)
+		VALUES ($1, $2, $3)
+		ON CONFLICT (name, provider, instance) DO UPDATE SET name = EXCLUDED.name
+		RETURNING id
+	`, m.Name, m.Provider, m.Instance).Scan(&id)
+	if err != nil {
+		return 0, err
+	}
+	m.ID = id
+	return id, nil
+}
+
+func (r *ModelRepository) DeleteExcept(keepIDs []int) error {
+	if len(keepIDs) == 0 {
+		_, err := r.db.Exec(`DELETE FROM models`)
+		return err
+	}
+
+	placeholders := make([]string, len(keepIDs))
+	args := make([]any, len(keepIDs))
+	for i, id := range keepIDs {
+		placeholders[i] = fmt.Sprintf("$%d", i+1)
+		args[i] = id
+	}
+
+	query := fmt.Sprintf(`DELETE FROM models WHERE id NOT IN (%s)`, strings.Join(placeholders, ", "))
+	_, err := r.db.Exec(query, args...)
+	return err
 }
 
 func (r *ModelRepository) FindByID(id int) (*Model, error) {

@@ -46,7 +46,7 @@ func ExtractUsageFromResponse(bodyBytes []byte) usage.Usage {
 	return stats
 }
 
-func RegisterUsage(repository *usage.ModelResourcesRepository, modelID int, stats usage.Usage) {
+func RegisterUsage(repository UsageRecorder, modelID int, stats usage.Usage) {
 	if stats.InputTokens == 0 && stats.OutputTokens == 0 {
 		fmt.Println("Skipping usage registration: response does not contain token usage")
 		return

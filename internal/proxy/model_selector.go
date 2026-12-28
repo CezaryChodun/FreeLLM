@@ -3,8 +3,8 @@ package proxy
 import (
 	"errors"
 	"fmt"
+	"time"
 
-	"github.com/cezarychodun/freellms/internal/modules/modelgroups"
 	"github.com/cezarychodun/freellms/internal/modules/models"
 	"github.com/cezarychodun/freellms/internal/modules/ratelimits"
 	"github.com/cezarychodun/freellms/internal/modules/usage"
@@ -12,19 +12,38 @@ import (
 
 var ErrNoAvailableModel = errors.New("no available model with remaining usage")
 
-type ModelSelector struct {
-	modelRepo      *models.ModelRepository
-	rateLimitRepo  *ratelimits.RateLimitRepository
-	usageRepo      *usage.ModelResourcesRepository
-	modelGroupRepo *modelgroups.ModelGroupRepository
+type modelLister interface {
+	List() ([]models.Model, error)
 }
 
-func NewModelSelector(modelRepo *models.ModelRepository, rateLimitRepo *ratelimits.RateLimitRepository, usageRepo *usage.ModelResourcesRepository, modelGroupRepo *modelgroups.ModelGroupRepository) *ModelSelector {
+type rateLimitFinder interface {
+	FindByModel(name, provider string) (*ratelimits.RateLimit, error)
+}
+
+type usageFinder interface {
+	FindByModelID(modelID int) (*usage.ModelResources, error)
+}
+
+type modelGroupFinder interface {
+	GroupExists(name string) (bool, error)
+	FindModelsByGroupName(name string) ([]models.Model, error)
+}
+
+type ModelSelector struct {
+	modelRepo      modelLister
+	rateLimitRepo  rateLimitFinder
+	usageRepo      usageFinder
+	modelGroupRepo modelGroupFinder
+	now            func() time.Time
+}
+
+func NewModelSelector(modelRepo modelLister, rateLimitRepo rateLimitFinder, usageRepo usageFinder, modelGroupRepo modelGroupFinder) *ModelSelector {
 	return &ModelSelector{
 		modelRepo:      modelRepo,
 		rateLimitRepo:  rateLimitRepo,
 		usageRepo:      usageRepo,
 		modelGroupRepo: modelGroupRepo,
+		now:            time.Now,
 	}
 }
 
@@ -70,6 +89,7 @@ type candidate struct {
 
 func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 	var modelList []models.Model
+	useAllModels := true
 
 	if groupName != "" {
 		exists, err := s.modelGroupRepo.GroupExists(groupName)
@@ -77,6 +97,7 @@ func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 			return nil, fmt.Errorf("checking group existence: %w", err)
 		}
 		if exists {
+			useAllModels = false
 			modelList, err = s.modelGroupRepo.FindModelsByGroupName(groupName)
 			if err != nil {
 				return nil, fmt.Errorf("finding models by group: %w", err)
@@ -84,7 +105,7 @@ func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 		}
 	}
 
-	if modelList == nil {
+	if useAllModels {
 		var err error
 		modelList, err = s.modelRepo.List()
 		if err != nil {
@@ -92,6 +113,7 @@ func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 		}
 	}
 
+	now := s.currentTime()
 	var candidates []candidate
 	for _, m := range modelList {
 		limit, err := s.rateLimitRepo.FindByModel(m.Name, m.Provider)
@@ -110,6 +132,7 @@ func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 			}
 			return nil, err
 		}
+		current.RefreshUsageWindow(now)
 
 		if !hasRemainingUsage(*limit, current) {
 			continue
@@ -122,6 +145,13 @@ func (s *ModelSelector) getCandidates(groupName string) ([]candidate, error) {
 	}
 
 	return candidates, nil
+}
+
+func (s *ModelSelector) currentTime() time.Time {
+	if s.now != nil {
+		return s.now().UTC()
+	}
+	return time.Now().UTC()
 }
 
 func chooseFurthestFromLimit(candidates []candidate) models.Model {
