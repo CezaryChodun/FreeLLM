@@ -14,7 +14,7 @@ type fakeHealthChecker struct {
 	calls int
 }
 
-func (f *fakeHealthChecker) PingContext(ctx context.Context) error {
+func (f *fakeHealthChecker) PingContext(_ context.Context) error {
 	f.calls++
 	return f.err
 }
