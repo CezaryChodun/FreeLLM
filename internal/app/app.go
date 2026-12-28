@@ -1,9 +1,15 @@
 package app
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log"
 	nethttp "net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/cezarychodun/freellms/internal/config"
 	"github.com/cezarychodun/freellms/internal/database"
@@ -40,11 +46,40 @@ func (a *App) Initialize(config *config.Config) {
 	selector := proxy.NewModelSelector(modelRepo, rateLimitRepo, usageRepo, modelGroupRepo)
 
 	a.DB = db
-	a.Router = apphttp.NewRouter(usageRepo, selector, modelGroupRepo)
+	a.Router = apphttp.NewRouter(usageRepo, selector, modelGroupRepo, db)
 	fmt.Println("App initialized successfully")
 }
 
-func (a *App) Run(host string) {
+func (a *App) Run(host string) error {
 	defer func() { _ = a.DB.Close() }()
-	log.Fatal(nethttp.ListenAndServe(host, a.Router))
+
+	server := &nethttp.Server{
+		Addr:              host,
+		Handler:           a.Router,
+		ReadHeaderTimeout: 15 * time.Second,
+		IdleTimeout:       120 * time.Second,
+	}
+
+	serveErr := make(chan error, 1)
+	go func() {
+		serveErr <- server.ListenAndServe()
+	}()
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	select {
+	case err := <-serveErr:
+		if errors.Is(err, nethttp.ErrServerClosed) {
+			return nil
+		}
+		return err
+	case <-ctx.Done():
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+		defer cancel()
+		if err := server.Shutdown(shutdownCtx); err != nil {
+			return fmt.Errorf("shutting down server: %w", err)
+		}
+		return nil
+	}
 }

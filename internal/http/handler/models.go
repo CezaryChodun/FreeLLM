@@ -2,23 +2,25 @@ package handler
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/cezarychodun/freellms/internal/modules/modelgroups"
 )
 
-type ModelsHandler struct {
-	repo *modelgroups.ModelGroupRepository
+type ModelGroupLister interface {
+	ListAll() ([]modelgroups.ModelGroup, error)
 }
 
-func NewModelsHandler(repo *modelgroups.ModelGroupRepository) *ModelsHandler {
+type ModelsHandler struct {
+	repo ModelGroupLister
+}
+
+func NewModelsHandler(repo ModelGroupLister) *ModelsHandler {
 	return &ModelsHandler{repo: repo}
 }
 
 func (h *ModelsHandler) ListModels(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("Listing models")
 	groups, err := h.repo.ListAll()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

@@ -115,7 +115,14 @@ All sensitive configuration is provided via `.env`. Copy `.env.example` and fill
 | `GEMINI_API_KEY` | Your Google AI API key for Gemini/Gemma models |
 | `GEMINI_API_BASE` | Google AI API base URL |
 | `GROQ_API_KEY` | Your Groq API key for Groq models |
-
+| `GROQ_API_BASE` | Groq OpenAI-compatible API base URL |
+| `APP_PORT` | Port the FreeLLM proxy listens on (default `3000`) |
+| `LITELLM_URL` | LiteLLM gateway URL used for upstream requests (default `http://localhost:4000`) |
+| `DB_HOST` | PostgreSQL host (default `127.0.0.1`) |
+| `DB_PORT` | PostgreSQL port (default `7432`) |
+| `DB_USER` | PostgreSQL user (default `guest`) |
+| `DB_PASSWORD` | PostgreSQL password |
+| `DB_NAME` | PostgreSQL database name (default `freellm`) |
 
 ## ⚙️ Configuration
 
@@ -217,13 +224,6 @@ FreeLLM routes the request to **gemini-3-flash** because it has the lower utiliz
 
 
 ## 🏗️ Architecture
-
-```
-┌─────────────┐      ┌──────────┐      ┌──────────┐      ┌──────────────┐
-│  Your App   │────▶│ FreeLLM  │────▶│ LiteLLM  │────▶│ LLM Provider │
-│  (PI, etc.) │      │ (proxy)  │      │          │      │ (Gemini...)  │
-└─────────────┘      └──────────┘      └──────────┘      └──────────────┘
-```
 
 FreeLLM sits as a proxy layer on top of [LiteLLM](https://github.com/BerriAI/litellm). LiteLLM handles the connection management and provider-specific API translations. FreeLLM adds:
 

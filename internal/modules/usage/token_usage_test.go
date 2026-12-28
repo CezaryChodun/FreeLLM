@@ -49,7 +49,7 @@ func TestModelResourcesNormalize(t *testing.T) {
 			RequestsPerDay:        20,
 			LastUsed:              now.Add(-20 * time.Second),
 		}
-		r.Normalize(now)
+		r.RefreshUsageWindow(now)
 		if r.InputTokensPerMinute != 100 || r.OutputTokensPerMinute != 50 || r.RequestsPerMinute != 3 || r.RequestsPerDay != 20 {
 			t.Fatalf("counters unexpectedly reset: %+v", r)
 		}
@@ -63,7 +63,7 @@ func TestModelResourcesNormalize(t *testing.T) {
 			RequestsPerDay:        20,
 			LastUsed:              now.Add(-2 * time.Minute),
 		}
-		r.Normalize(now)
+		r.RefreshUsageWindow(now)
 		if r.InputTokensPerMinute != 0 || r.OutputTokensPerMinute != 0 || r.RequestsPerMinute != 0 {
 			t.Fatalf("minute counters were not reset: %+v", r)
 		}
@@ -80,7 +80,7 @@ func TestModelResourcesNormalize(t *testing.T) {
 			RequestsPerDay:        20,
 			LastUsed:              now.Add(-24 * time.Hour),
 		}
-		r.Normalize(now)
+		r.RefreshUsageWindow(now)
 		if r.InputTokensPerMinute != 0 || r.OutputTokensPerMinute != 0 || r.RequestsPerMinute != 0 || r.RequestsPerDay != 0 {
 			t.Fatalf("counters were not reset across days: %+v", r)
 		}
@@ -88,7 +88,7 @@ func TestModelResourcesNormalize(t *testing.T) {
 
 	t.Run("nil receiver is safe", func(t *testing.T) {
 		var r *ModelResources
-		r.Normalize(now)
+		r.RefreshUsageWindow(now)
 	})
 }
 

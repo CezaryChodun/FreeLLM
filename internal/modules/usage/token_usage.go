@@ -5,9 +5,23 @@ import (
 	"time"
 )
 
+func (r *ModelResources) RefreshUsageWindow(at time.Time) {
+	if r == nil {
+		return
+	}
+	if isDifferentMinute(r.LastUsed, at) {
+		r.InputTokensPerMinute = 0
+		r.OutputTokensPerMinute = 0
+		r.RequestsPerMinute = 0
+	}
+	if isDifferentDay(r.LastUsed, at) {
+		r.RequestsPerDay = 0
+	}
+}
+
 // IncrementRequestCount increments RPM and RPD. Call this before sending the request.
 func (r *ModelResourcesRepository) IncrementRequestCount(modelID int) error {
-	now := time.Now().UTC()
+	now := r.currentTime()
 
 	resources, err := r.FindByModelID(modelID)
 	if err != nil {
@@ -41,7 +55,10 @@ func (r *ModelResourcesRepository) IncrementRequestCount(modelID int) error {
 
 // AddTokenUsage adds input/output token counts after a successful request.
 func (r *ModelResourcesRepository) AddTokenUsage(modelID int, inputTokens int, outputTokens int, timestamp int) error {
-	lastUsed := time.Unix(int64(timestamp), 0).UTC()
+	windowTime := r.currentTime().UTC()
+	if timestamp > 0 {
+		windowTime = time.Unix(int64(timestamp), 0).UTC()
+	}
 
 	resources, err := r.FindByModelID(modelID)
 	if err != nil {
@@ -50,22 +67,29 @@ func (r *ModelResourcesRepository) AddTokenUsage(modelID int, inputTokens int, o
 				ModelID:               modelID,
 				InputTokensPerMinute:  inputTokens,
 				OutputTokensPerMinute: outputTokens,
-				LastUsed:              lastUsed,
+				LastUsed:              windowTime,
 			})
 		}
 		return err
 	}
 
-	updated := *resources
-	if isDifferentMinute(resources.LastUsed, lastUsed) {
-		updated.InputTokensPerMinute = inputTokens
-		updated.OutputTokensPerMinute = outputTokens
-	} else {
-		updated.InputTokensPerMinute += inputTokens
-		updated.OutputTokensPerMinute += outputTokens
+	if resources.LastUsed.After(windowTime) {
+		windowTime = resources.LastUsed.UTC()
 	}
-	updated.LastUsed = lastUsed
+
+	updated := *resources
+	updated.RefreshUsageWindow(windowTime)
+	updated.InputTokensPerMinute += inputTokens
+	updated.OutputTokensPerMinute += outputTokens
+	updated.LastUsed = windowTime
 	return r.Update(&updated)
+}
+
+func (r *ModelResourcesRepository) currentTime() time.Time {
+	if r.now != nil {
+		return r.now().UTC()
+	}
+	return time.Now().UTC()
 }
 
 func isDifferentMinute(previous time.Time, current time.Time) bool {
