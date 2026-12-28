@@ -25,7 +25,7 @@ services:
         condition: service_healthy
 
   litellm:
-    image: docker.litellm.ai/berriai/litellm:v1.82.3-stable
+    image: litellm/litellm:main-stable
     container_name: freellm_litellm
     restart: always
     ports:
